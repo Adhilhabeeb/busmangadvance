@@ -1,120 +1,144 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Select, MenuItem, FormControl, InputLabel } from "@mui/material";
+import { Select, MenuItem, InputLabel } from "@mui/material";
 import { TextField, Button, Box, Typography } from "@mui/material";
 import { ourcontext } from "./App";
-import Loginpage from "./Login";
+import Login from "./Login";
 
-import { addDoc, collection, serverTimestamp , query,
-    orderBy,
-    onSnapshot,
-    limit, } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  serverTimestamp,
+  query,
+  orderBy,
+  onSnapshot,
+  limit,
+} from "firebase/firestore";
+
 import { db } from "./Firebase";
 import { useNavigate } from "react-router-dom";
-import { Login } from "@mui/icons-material";
+
 function Addpass() {
-  const { user, setuser, admin } = useContext(ourcontext);
-  let navigate=useNavigate()
-const [fetcheddta, setfetcheddta] = useState([])
+  const { user } = useContext(ourcontext);
+  const navigate = useNavigate();
+
+  const [fetcheddta, setfetcheddta] = useState([]);
+
+  // 🔥 Fetch existing users
   useEffect(() => {
     const q = query(
       collection(db, "studentpass"),
       orderBy("createdAt", "desc"),
       limit(50)
     );
-    const unsubscribe = onSnapshot(q, (QuerySnapshot) => {
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const fetchedMessages = [];
-      QuerySnapshot.forEach((doc) => {
+
+      querySnapshot.forEach((doc) => {
         fetchedMessages.push({ ...doc.data(), id: doc.id });
       });
-  
+
+      // ✅ FIX: Firestore timestamp sorting
       const sortedMessages = fetchedMessages.sort(
-        (a, b) => a.createdAt - b.createdAt
+        (a, b) =>
+          (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)
       );
-      console.log(sortedMessages,"soarrtyghg")
-  setfetcheddta(sortedMessages)
-     
+
+      console.log(sortedMessages,"i soeted messgaesd")
+      setfetcheddta(sortedMessages);
     });
-    // return () => unsubscribe;
+
+    return () => unsubscribe(); // ✅ cleanup
   }, []);
 
-
-
-
-  useEffect(() => {
-    console.log(fetcheddta,"fetttttt")
-  }, [fetcheddta])
-  
-  // State for form data
-  let today =new Date()
+  // 📅 Date setup
+  let today = new Date();
   const year = today.getFullYear();
-  const month = today.getMonth() + 1; 
-  const day = today.getDate();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
 
+  // 🧾 Form state
   const [formData, setFormData] = useState({
-    name: "",email:"",
+    name: "",
+    email: "",
     age: "",
     dob: "",
     department: "",
     admissiondate: "",
-   dategenerated:`${year}-${month}-${day}`
+    dategenerated: `${year}-${month}-${day}`,
   });
 
-  
-  useEffect(() => {
-   console.log(formData,"fordarta")
-  }, [formData])
-  
-  // Handle input change
+  // 🔄 Handle input
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Handle form submission
-  const    handleSubmit =  async (e) => {
+  // 🚀 Submit
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form Data:", formData);
-    const isEmpty = Object.values(formData).some((value) => value.trim() === "");
+
+    console.log("Submitting form...");
+
+    // ❌ Empty check
+    const isEmpty = Object.values(formData).some(
+      (value) => value.trim() === ""
+    );
 
     if (isEmpty) {
       alert("All fields are required!");
       return;
     }
 
-    if(!formData.email.includes('mbits.ac.in')){
-
-      alert("plz enter your email with collage emzil format")
-       return 
-     }
-    
-    let useralreadyexust=false
-fetcheddta?.forEach(e=>{
-    if (e.email==formData.email) {
-        useralreadyexust=true
+    // ❌ Email validation
+    if (!formData.email.includes("mbits.ac.in")) {
+      alert("Please enter your college email!");
+      return;
     }
-})
-   
-if (useralreadyexust ) {
-    alert("email already exist or incorret email")
-return 
-}
-    await addDoc(collection(db, "studentpass"), {
-      ...formData,
-       
+
+    // ❌ Duplicate email check
+    let useralreadyexist = fetcheddta.some(
+      (e) => e.email === formData.email
+    );
+
+    if (useralreadyexist) {
+      alert("Email already exists!");
+      return;
+    }
+
+    // ✅ Add to Firestore
+    try {
+      await addDoc(collection(db, "studentpass"), {
+        ...formData,
         createdAt: serverTimestamp(),
-    
       });
 
-    
-      navigate("/showconsession")
+      console.log("Data added successfully");
 
+      // ✅ FIXED NAVIGATION
+      navigate("/showconsession");
+
+    } catch (error) {
+      console.error("Error adding document:", error);
+      alert("Something went wrong!");
+    }
   };
 
+  // 🔐 If not logged in
   if (!user) {
     return <Login />;
   }
 
   return (
-    <Box sx={{ maxWidth: 400, mx: "auto", mt: 5, p: 3, boxShadow: 3, borderRadius: 2 }}>
+    <Box
+      sx={{
+        maxWidth: 400,
+        mx: "auto",
+        mt: 5,
+        p: 3,
+        boxShadow: 3,
+        borderRadius: 2,
+      }}
+    >
       <Typography variant="h5" gutterBottom>
         Add Student Pass
       </Typography>
@@ -128,6 +152,7 @@ return
           fullWidth
           margin="normal"
         />
+
         <TextField
           label="Age"
           name="age"
@@ -137,7 +162,8 @@ return
           fullWidth
           margin="normal"
         />
-         <TextField
+
+        <TextField
           label="Email"
           name="email"
           type="email"
@@ -146,6 +172,7 @@ return
           fullWidth
           margin="normal"
         />
+
         <TextField
           label="Date of Birth"
           name="dob"
@@ -156,21 +183,21 @@ return
           fullWidth
           margin="normal"
         />
-          <InputLabel>Department</InputLabel>
 
-         <Select
+        <InputLabel>Department</InputLabel>
+        <Select
           fullWidth
-        defaultValue="MECH"
-    name="department"
-    value={formData.department}
-    onChange={handleChange}
-  >
-    <MenuItem value="CSE">CSE</MenuItem>
-    <MenuItem value="ECE">ECE</MenuItem>
-    <MenuItem value="EEE">EEE</MenuItem>
-    <MenuItem value="CE">CE</MenuItem>
-    <MenuItem value="MECH">MECH</MenuItem>
-  </Select>
+          name="department"
+          value={formData.department}
+          onChange={handleChange}
+        >
+          <MenuItem value="CSE">CSE</MenuItem>
+          <MenuItem value="ECE">ECE</MenuItem>
+          <MenuItem value="EEE">EEE</MenuItem>
+          <MenuItem value="CE">CE</MenuItem>
+          <MenuItem value="MECH">MECH</MenuItem>
+        </Select>
+
         <TextField
           label="Admission Date"
           name="admissiondate"
@@ -181,9 +208,14 @@ return
           fullWidth
           margin="normal"
         />
-       
 
-        <Button type="submit" variant="contained" color="primary" fullWidth sx={{ mt: 2 }}>
+        <Button
+          type="submit"
+          variant="contained"
+          color="primary"
+          fullWidth
+          sx={{ mt: 2 }}
+        >
           Submit
         </Button>
       </form>

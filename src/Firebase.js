@@ -9,13 +9,13 @@ import { getFirestore } from "firebase/firestore";
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBUrkc0Ajnqay2mFE1PCPpVNxFrRKh6WO8",
-  authDomain: "busticket-7e120.firebaseapp.com",
-  projectId: "busticket-7e120",
-  storageBucket: "busticket-7e120.firebasestorage.app",
-  messagingSenderId: "255176226549",
-  appId: "1:255176226549:web:286beb9ca2cf8c4e9ef7bc",
-  measurementId: "G-4LJMS4GD6T"
+  apiKey: "AIzaSyDzQDIXRlKdZzrydQLNuTspqom-3lmkArU",
+  authDomain: "usmang-8aa5a.firebaseapp.com",
+  projectId: "usmang-8aa5a",
+  storageBucket: "usmang-8aa5a.firebasestorage.app",
+  messagingSenderId: "66685489064",
+  appId: "1:66685489064:web:2f83218d28319a55a0d79d",
+  measurementId: "G-SYTDJ7N880"
 };
 
 

@@ -364,11 +364,11 @@ if (el.name==selectredsubj) {
     }
     
   
-    let data = await fetch("https://busmang.onrender.com/razorpay", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: payingamountr }),
-    }).then((t) => t.json());
+   let data = await fetch("http://localhost:1337/razorpay", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ amount: Math.round(payingamountr) }),
+}).then((t) => t.json());
   
 if (!data) {
   console.log("no dat")
